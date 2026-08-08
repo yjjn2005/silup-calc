@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>실업급여(구직급여) 수급자격·금액 계산기 — 2026년 기준</title>
+<style>
+:root{
+  --navy:#0F2544; --gold:#C6A15B; --gold-d:#9c7a35;
+  --bg:#f5f6f8; --card:#ffffff; --line:#dfe3e9;
+  --ok:#1a7f4b; --no:#c0392b; --warn:#b7791f;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif; background:var(--bg); color:#222; line-height:1.6;}
+.header{background:var(--navy); color:#fff; padding:26px 20px 22px; border-bottom:4px solid var(--gold); text-align:center;}
+.header .tag{color:var(--gold); font-size:12px; letter-spacing:3px; font-weight:700; margin-bottom:6px;}
+.header h1{font-size:clamp(19px,4vw,26px); font-weight:900; line-height:1.4;}
+.header .sub{color:#cdd6e2; font-size:13px; margin-top:8px;}
+.wrap{max-width:860px; margin:0 auto; padding:18px 14px 60px;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 20px 18px; margin-top:16px; box-shadow:0 1px 4px rgba(15,37,68,.06);}
+.card h2{font-size:16px; color:var(--navy); border-left:5px solid var(--gold); padding-left:10px; margin-bottom:14px;}
+.q{margin-bottom:16px;}
+.q .label{font-weight:700; font-size:14px; color:var(--navy); margin-bottom:7px;}
+.q .hint{font-size:12px; color:#777; margin-top:5px;}
+.btnrow{display:flex; flex-wrap:wrap; gap:8px;}
+.opt{flex:1 1 auto; min-width:110px; padding:11px 10px; border:1.5px solid var(--line); border-radius:9px; background:#fff; cursor:pointer; font-size:14px; font-weight:600; color:#444; text-align:center; transition:.15s;}
+.opt:hover{border-color:var(--gold);}
+.opt.sel{background:var(--navy); color:#fff; border-color:var(--navy);}
+input[type=number]{width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:9px; font-size:15px; font-family:inherit;}
+input[type=number]:focus{outline:none; border-color:var(--gold);}
+.inline{display:flex; gap:10px; flex-wrap:wrap;}
+.inline > div{flex:1 1 180px;}
+.sub-label{font-size:12.5px; color:#555; font-weight:600; margin-bottom:4px;}
+.hidden{display:none;}
+.calc-btn{width:100%; margin-top:20px; padding:15px; background:var(--gold); color:#fff; font-size:17px; font-weight:900; border:none; border-radius:10px; cursor:pointer; font-family:inherit; letter-spacing:1px;}
+.calc-btn:hover{background:var(--gold-d);}
+/* 결과 */
+.verdict{border-radius:12px; padding:20px; margin-top:16px; color:#fff;}
+.verdict.ok{background:linear-gradient(135deg,#14532d,#1a7f4b);}
+.verdict.no{background:linear-gradient(135deg,#7f1d1d,#c0392b);}
+.verdict.cond{background:linear-gradient(135deg,#78350f,#b7791f);}
+.verdict .v-title{font-size:20px; font-weight:900; margin-bottom:6px;}
+.verdict .v-sub{font-size:14px; opacity:.95;}
+.result-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-top:14px;}
+.rbox{background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 12px; text-align:center;}
+.rbox .rk{font-size:12px; color:#777; font-weight:700;}
+.rbox .rv{font-size:20px; font-weight:900; color:var(--navy); margin-top:4px;}
+.rbox .rv.big{color:var(--gold-d);}
+.total-box{background:var(--navy); border-radius:12px; padding:18px; margin-top:12px; text-align:center; color:#fff;}
+.total-box .tk{font-size:13px; color:#cdd6e2; font-weight:700;}
+.total-box .tv{font-size:30px; font-weight:900; color:var(--gold); margin-top:2px;}
+.reason-list{margin-top:12px;}
+.reason-list li{font-size:13.5px; margin-bottom:6px; padding-left:4px;}
+.rl-ok{color:var(--ok);} .rl-no{color:var(--no);} .rl-warn{color:var(--warn);}
+ul{padding-left:20px;}
+.note{font-size:12px; color:#888; margin-top:14px; line-height:1.55;}
+.stbl{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:10px;}
+.stbl th{background:var(--navy); color:#fff; padding:7px 6px; border:1px solid var(--navy);}
+.stbl td{border:1px solid #ccc; padding:6px; text-align:center;}
+.stbl tr.hl td{background:#f4ecd9; font-weight:900; color:var(--navy);}
+.footer{text-align:center; font-size:11.5px; color:#999; margin-top:26px;}
+details.chk{margin-top:8px; border:1px solid #e4d8bd; border-radius:9px; background:#fbf8f1; font-size:13px;}
+details.chk summary{padding:9px 12px; cursor:pointer; font-weight:700; color:var(--gold-d); list-style:none;}
+details.chk summary::-webkit-details-marker{display:none;}
+details.chk[open] summary{border-bottom:1px solid #e4d8bd;}
+details.chk ol{padding:10px 14px 6px 30px;}
+details.chk li{margin-bottom:8px; line-height:1.55;}
+details.chk u{text-decoration:none; border-bottom:1px dotted var(--gold-d); color:var(--navy); font-weight:600;}
+.chk-warn{padding:8px 12px 10px; font-size:12.5px; color:var(--no); font-weight:600;}
+.proc{margin-top:10px;}
+.pstep{display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px dashed #e0e0e0; font-size:13px; line-height:1.55;}
+.pstep:last-child{border-bottom:none;}
+.pnum{flex:0 0 24px; height:24px; line-height:24px; text-align:center; background:var(--gold); color:#fff; font-weight:900; border-radius:50%; font-size:13px; margin-top:2px;}
+@media (max-width:520px){ .opt{min-width:90px; font-size:13px;} }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tag">2026 UNEMPLOYMENT BENEFIT CALCULATOR</div>
+  <h1>실업급여(구직급여) 수급자격·금액 계산기</h1>
+  <div class="sub">기본 사실만 입력하면 수급 가능 여부 · 지급 기간 · 예상 금액을 즉시 산출 (2026년 고시 기준)</div>
+</div>
+
+<div class="wrap">
+
+  <!-- STEP 1 : 기본 요건 -->
+  <div class="card">
+    <h2>1. 기본 요건</h2>
+
+    <div class="q">
+      <div class="label">① 퇴직(예정) 사유는 무엇입니까?</div>
+      <div class="btnrow" data-key="quitType">
+        <div class="opt" data-v="invol">비자발적 퇴직<br><small>권고사직·해고·계약만료·정년·폐업</small></div>
+        <div class="opt" data-v="vol">자발적 사직<br><small>개인 사정 자진 퇴사</small></div>
+        <div class="opt" data-v="volEx">자발적이나 정당한 사유<br><small>임금체불·통근곤란 등</small></div>
+      </div>
+      <div class="hint">임금체불, 최저임금 미달, 왕복 3시간 이상 통근 곤란, 질병, 직장 내 괴롭힘 등은 자발적 사직이라도 수급이 인정될 수 있습니다.</div>
+    </div>
+
+    <div class="q">
+      <div class="label">② 퇴직일 이전 18개월 동안 고용보험 가입 근무일(피보험단위기간)이 180일 이상입니까?</div>
+      <div class="btnrow" data-key="days180">
+        <div class="opt" data-v="yes">예 (약 7~8개월 이상 근무)</div>
+        <div class="opt" data-v="no">아니오</div>
+      </div>
+      <div class="hint">피보험단위기간은 보수 지급의 기초가 된 날(근로일+유급휴일)로 계산합니다. 주5일 근무 시 약 7.5개월 이상이면 대체로 충족됩니다.</div>
+    </div>
+
+    <div class="q">
+      <div class="label">③ 만 65세 이후에 새로 취업(또는 고용보험 신규 가입)하셨습니까?</div>
+      <div class="btnrow" data-key="age65">
+        <div class="opt" data-v="no">아니오</div>
+        <div class="opt" data-v="yes">예</div>
+      </div>
+      <div class="hint">65세 이전부터 계속 가입 중이었다면 "아니오"를 선택하세요.</div>
+    </div>
+  </div>
+
+  <!-- STEP 2 : 사업자등록 -->
+  <div class="card">
+    <h2>2. 사업자등록 보유 여부</h2>
+
+    <div class="q">
+      <div class="label">④ 본인 명의(공동명의 포함) 사업자등록이 있습니까?</div>
+      <div class="btnrow" data-key="biz">
+        <div class="opt" data-v="no">없음</div>
+        <div class="opt" data-v="yes">있음</div>
+      </div>
+    </div>
+
+    <div id="bizDetail" class="hidden">
+      <div class="q">
+        <div class="label">④-1 업종이 부동산임대업입니까?</div>
+        <div class="btnrow" data-key="bizType">
+          <div class="opt" data-v="rent">부동산임대업</div>
+          <div class="opt" data-v="etc">기타 업종</div>
+        </div>
+      </div>
+      <div id="rentDetail" class="hidden">
+        <div class="q">
+          <div class="label">④-2 임대사업장에 고용한 근로자(종업원)가 있습니까?</div>
+          <div class="btnrow" data-key="rentEmp">
+            <div class="opt" data-v="no">없음 (무종업원)</div>
+            <div class="opt" data-v="yes">있음</div>
+          </div>
+          <div class="hint">공동사업자(동업자) 가족은 '고용된 근로자'가 아니므로 "없음"에 해당합니다.</div>
+          <details class="chk">
+            <summary>🔍 잘 모르겠다면? — 무종업원 여부 확인 절차 (3단계)</summary>
+            <ol>
+              <li><b>4대사회보험 가입내역 조회</b> — <u>4대사회보험 정보연계센터(4insure.or.kr)</u> 접속 → 증명서 발급 → '사업장 가입내역 확인서'를 임대업 사업자등록번호로 조회. 결과가 <b>"가입 이력 없음" 또는 가입자 0명</b>이면 무종업원입니다. (무료, 온라인 즉시)</li>
+              <li><b>고용·산재보험 성립 여부 조회</b> — <u>근로복지공단 토탈서비스(total.comwel.or.kr)</u>에서 사업장관리번호 조회. <b>"해당 사업장 없음"</b>이면 근로자 고용 이력 자체가 없는 것입니다.</li>
+              <li><b>원천징수 신고 이력 조회</b> — <u>국세청 홈택스</u> → 신고내역 조회에서 임대업 사업자 명의의 <b>근로소득 원천징수 신고가 전무</b>한지 확인. 급여를 지급한 인력이 없었다는 세무상 증거입니다.</li>
+            </ol>
+            <div class="chk-warn">⚠️ 관리인·청소원·경비원을 사업장 명의로 직접 고용했다면 "있음"입니다. (관리업체에 위탁한 경우는 직접 고용이 아니므로 "없음")</div>
+          </details>
+        </div>
+        <div class="q">
+          <div class="label">④-3 임대물건 관리를 위한 별도 사무실을 두고 있습니까?</div>
+          <div class="btnrow" data-key="rentOffice">
+            <div class="opt" data-v="no">없음 (무사무실)</div>
+            <div class="opt" data-v="yes">있음</div>
+          </div>
+          <div class="hint">사업자등록 주소가 임대물건 자체 또는 자택이면 대체로 "없음"에 해당합니다.</div>
+          <details class="chk">
+            <summary>🔍 잘 모르겠다면? — 무사무실 여부 확인 절차 (3단계)</summary>
+            <ol>
+              <li><b>사업자등록증 주소 확인</b> — <u>홈택스</u>에서 사업자등록증명원 발급 후 사업장 소재지 확인. 주소가 <b>임대물건 자체 또는 자택</b>이면 별도 사무실이 없는 것입니다. 별도의 사무소 용도 공간이 주소지이면 "있음"입니다.</li>
+              <li><b>임차 계약 유무 점검</b> — 관리 목적의 <b>사무공간 임대차계약</b>을 체결한 사실이 있는지 점검. 임차인과 맺은 임대물건 계약만 있다면 "없음"입니다.</li>
+              <li><b>비용 지출 흔적 점검</b> — 부가가치세 신고서 매입 내역에 <b>사무실 임차료·관리비 지출이 없는지</b> 확인. 지출 흔적이 없으면 무사무실을 뒷받침하는 세무자료가 됩니다.</li>
+            </ol>
+            <div class="chk-warn">⚠️ 공인중개사무소·관리사무소 명패를 걸고 운영하는 공간이 있으면 "있음"입니다.</div>
+          </details>
+        </div>
+      </div>
+      <div id="etcBizDetail" class="hidden">
+        <div class="q">
+          <div class="label">④-2 해당 사업자를 휴업·폐업 신고할 예정입니까?</div>
+          <div class="btnrow" data-key="etcClose">
+            <div class="opt" data-v="yes">예 (신청 전 휴·폐업)</div>
+            <div class="opt" data-v="no">아니오 (유지)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 : 기간·연령 -->
+  <div class="card">
+    <h2>3. 피보험기간 · 연령</h2>
+
+    <div class="q">
+      <div class="label">⑤ 현 직장 고용보험 가입기간</div>
+      <div class="inline">
+        <div><div class="sub-label">년</div><input type="number" id="curY" min="0" max="50" value="0"></div>
+        <div><div class="sub-label">개월</div><input type="number" id="curM" min="0" max="11" value="0"></div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="label">⑥ 이전 직장 경력을 합산하시겠습니까?</div>
+      <div class="btnrow" data-key="merge">
+        <div class="opt" data-v="no">아니오 (현 직장만)</div>
+        <div class="opt" data-v="yes">예 (과거 경력 합산)</div>
+      </div>
+      <div class="hint">이전 퇴사 후 3년 이내 재취업했고, 그때 실업급여를 받지 않았다면 과거 기간이 전부 합산됩니다.</div>
+    </div>
+
+    <div id="mergeDetail" class="hidden">
+      <div class="q">
+        <div class="label">⑥-1 이전 직장(들) 고용보험 가입기간 합계</div>
+        <div class="inline">
+          <div><div class="sub-label">년</div><input type="number" id="prevY" min="0" max="50" value="0"></div>
+          <div><div class="sub-label">개월</div><input type="number" id="prevM" min="0" max="11" value="0"></div>
+        </div>
+      </div>
+      <div class="q">
+        <div class="label">⑥-2 이전 퇴사 → 현 직장 입사 공백이 3년 이내입니까?</div>
+        <div class="btnrow" data-key="gap3y">
+          <div class="opt" data-v="yes">예 (3년 이내)</div>
+          <div class="opt" data-v="no">아니오 (3년 초과)</div>
+        </div>
+      </div>
+      <div class="q">
+        <div class="label">⑥-3 이전 퇴사 당시 실업급여를 받은 적이 있습니까?</div>
+        <div class="btnrow" data-key="prevPaid">
+          <div class="opt" data-v="no">받지 않았음</div>
+          <div class="opt" data-v="yes">받았음</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="label">⑦ 퇴직(예정)일 기준 만 나이</div>
+      <input type="number" id="ageInput" min="15" max="80" placeholder="예: 52">
+    </div>
+
+    <div class="q">
+      <div class="label">⑧ 장애인이십니까?</div>
+      <div class="btnrow" data-key="disabled">
+        <div class="opt" data-v="no">아니오</div>
+        <div class="opt" data-v="yes">예</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 : 임금 -->
+  <div class="card">
+    <h2>4. 임금 정보</h2>
+    <div class="q">
+      <div class="label">⑨ 퇴직 전 월평균 세전 급여 (만원)</div>
+      <input type="number" id="wageInput" min="0" placeholder="예: 350 (350만원)">
+      <div class="hint">퇴직 전 3개월 평균 기준. 정확히 몰라도 대략적인 월급을 입력하면 됩니다.</div>
+    </div>
+    <div class="q">
+      <div class="label">⑩ 1일 소정근로시간</div>
+      <div class="btnrow" data-key="workHours">
+        <div class="opt" data-v="8">8시간 이상 (풀타임)</div>
+        <div class="opt" data-v="7">7시간</div>
+        <div class="opt" data-v="6">6시간</div>
+        <div class="opt" data-v="5">5시간 이하</div>
+      </div>
+      <div class="hint">하한액 계산에 사용됩니다. 일반 직장인은 8시간을 선택하세요.</div>
+    </div>
+
+    <button class="calc-btn" onclick="calc()">수급 자격 · 금액 계산하기</button>
+  </div>
+
+  <!-- 결과 -->
+  <div id="resultArea" class="hidden">
+    <div id="verdictBox" class="verdict"></div>
+    <div id="detailCard" class="card hidden">
+      <h2>예상 지급 내역</h2>
+      <div class="result-grid">
+        <div class="rbox"><div class="rk">인정 피보험기간</div><div class="rv" id="rPeriod">-</div></div>
+        <div class="rbox"><div class="rk">소정급여일수</div><div class="rv" id="rDays">-</div></div>
+        <div class="rbox"><div class="rk">1일 지급액</div><div class="rv big" id="rDaily">-</div></div>
+        <div class="rbox"><div class="rk">월 환산액 (30일)</div><div class="rv" id="rMonthly">-</div></div>
+      </div>
+      <div class="total-box">
+        <div class="tk">예상 총 수급액 (총합계)</div>
+        <div class="tv" id="rTotal">-</div>
+      </div>
+      <div id="capNote" class="hint" style="margin-top:10px;"></div>
+
+      <table class="stbl" id="dayTable">
+        <tr><th>피보험기간</th><th>50세 미만</th><th>50세 이상·장애인</th></tr>
+        <tr data-band="0"><td>1년 미만</td><td>120일</td><td>120일</td></tr>
+        <tr data-band="1"><td>1년 이상 3년 미만</td><td>150일</td><td>180일</td></tr>
+        <tr data-band="2"><td>3년 이상 5년 미만</td><td>180일</td><td>210일</td></tr>
+        <tr data-band="3"><td>5년 이상 10년 미만</td><td>210일</td><td>240일</td></tr>
+        <tr data-band="4"><td>10년 이상</td><td>240일</td><td>270일</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>판정 근거</h2>
+      <ul class="reason-list" id="reasonList"></ul>
+      <div id="bizGuide" class="hidden">
+        <div class="label" style="font-weight:700; color:var(--navy); margin-top:14px; font-size:14.5px;">📋 부동산임대업 사업자 — 무사무실·무종업원 확인 및 소명 절차 (5단계)</div>
+        <div class="proc">
+          <div class="pstep"><span class="pnum">1</span><div><b>무종업원 확인·증빙 발급</b><br>4대사회보험 정보연계센터(4insure.or.kr)에서 <b>'사업장 가입내역 확인서'</b>를 임대업 사업자등록번호로 발급 — "가입 이력 없음"(가입자 0명) 결과가 핵심 증거. 사업장 성립신고 자체가 없으면 "해당 사업장 없음" 화면을 출력·캡처. 보완으로 근로복지공단 토탈서비스에서 고용·산재보험 미성립, 홈택스에서 원천징수 신고 이력 부재를 확인.</div></div>
+          <div class="pstep"><span class="pnum">2</span><div><b>무사무실 확인·증빙 준비</b><br>홈택스에서 <b>사업자등록증(명원)</b> 발급 — 사업장 소재지가 임대물건(또는 자택)과 동일함을 대조. <b>임대차계약서 사본</b>(임차인과 체결한 계약)으로 별도 사무공간 임차가 없음을 반증. 보완으로 건축물대장(정부24)·부가세 신고서(사무실 임차료 지출 없음)를 준비.</div></div>
+          <div class="pstep"><span class="pnum">3</span><div><b>증빙 최신본 완비</b><br>모든 확인서·증명원은 <b>센터 방문 직전(1주일 이내)</b> 발급본으로 준비. 과거 시점 서류는 현재 상태 소명력이 떨어짐.</div></div>
+          <div class="pstep"><span class="pnum">4</span><div><b>고용복지플러스센터 직접 방문 + 자발적 선(先)신고</b><br>사업자등록 보유 시 <b>고용24 온라인 신청은 제한</b>됨. 종이 수급자격 인정신청서 제출 시 담당자에게 사업자등록 사실을 먼저 알리면, 직원이 '별도 사무실·근로자 채용 여부'를 구두 확인 후 <b>'자영업자 수급자격 소명서'</b>(센터 서식)를 현장 작성하게 함 — 위 증빙들을 첨부. 숨겼다가 적발되면 부정수급으로 전환될 수 있음.</div></div>
+          <div class="pstep"><span class="pnum">5</span><div><b>수급 기간 중 상태 유지·변동 신고</b><br>수급 개시 후 관리 직원 채용·관리사무실 임차 시 그 시점부터 취업 상태로 전환되므로, 소정급여일수 종료 시까지 무사무실·무종업원 상태를 유지하고 변동 발생 즉시 신고. 임대소득 신고 이력 자체는 결격 사유가 아님(시행규칙 제92조 제8호).</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2026년 기준 금액</h2>
+    <ul style="font-size:13.5px;">
+      <li>1일 지급액 = 퇴직 전 3개월 평균임금의 <b>60%</b></li>
+      <li>상한액: 1일 <b>₩68,100</b> (월 약 ₩2,043,000)</li>
+      <li>하한액: 1일 <b>₩66,048</b> (8시간 기준, 최저시급 ₩10,320 × 8시간 × 80% — 소정근로시간에 비례)</li>
+      <li>2026년 1월 1일 이후 퇴사자부터 적용</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    본 계산기는 2026년 고용노동부 고시 기준의 참고용 모의계산이며, 최종 수급 자격과 금액은 관할 고용복지플러스센터의 판단에 따릅니다.<br>
+    법령 근거: 고용보험법 제40조·제50조, 동법 시행규칙 제92조 제8호
+  </div>
+</div>
+
+<script>
+const S = {};
+document.querySelectorAll('.btnrow').forEach(row=>{
+  row.querySelectorAll('.opt').forEach(o=>{
+    o.addEventListener('click',()=>{
+      row.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+      o.classList.add('sel');
+      S[row.dataset.key]=o.dataset.v;
+      onSelect(row.dataset.key,o.dataset.v);
+    });
+  });
+});
+function show(id,on){document.getElementById(id).classList.toggle('hidden',!on);}
+function onSelect(k,v){
+  if(k==='biz') show('bizDetail',v==='yes');
+  if(k==='bizType'){ show('rentDetail',v==='rent'); show('etcBizDetail',v==='etc'); }
+  if(k==='merge') show('mergeDetail',v==='yes');
+}
+const fmt = n => '₩'+n.toLocaleString('ko-KR');
+
+function calc(){
+  const reasons=[]; let eligible=true, conditional=false;
+  const need=(k,msg)=>{ if(!S[k]){alert(msg); throw 0;} };
+  try{
+    need('quitType','① 퇴직 사유를 선택하세요.');
+    need('days180','② 180일 충족 여부를 선택하세요.');
+    need('age65','③ 65세 이후 신규 취업 여부를 선택하세요.');
+    need('biz','④ 사업자등록 보유 여부를 선택하세요.');
+    if(S.biz==='yes'){ need('bizType','④-1 업종을 선택하세요.');
+      if(S.bizType==='rent'){ need('rentEmp','④-2 종업원 유무를 선택하세요.'); need('rentOffice','④-3 사무실 유무를 선택하세요.'); }
+      else need('etcClose','④-2 휴·폐업 예정 여부를 선택하세요.'); }
+    need('merge','⑥ 경력 합산 여부를 선택하세요.');
+    if(S.merge==='yes'){ need('gap3y','⑥-2 공백 3년 이내 여부를 선택하세요.'); need('prevPaid','⑥-3 과거 실업급여 수급 여부를 선택하세요.'); }
+    need('disabled','⑧ 장애인 여부를 선택하세요.');
+    need('workHours','⑩ 소정근로시간을 선택하세요.');
+  }catch(e){return;}
+
+  const age=parseInt(document.getElementById('ageInput').value);
+  if(isNaN(age)){alert('⑦ 만 나이를 입력하세요.');return;}
+  const wage=parseFloat(document.getElementById('wageInput').value);
+  if(isNaN(wage)||wage<=0){alert('⑨ 월평균 급여를 입력하세요.');return;}
+
+  // ── 자격 판정 ──
+  if(S.quitType==='vol'){ eligible=false; reasons.push(['no','자발적 사직은 원칙적으로 수급 자격이 인정되지 않습니다. 퇴직 사유의 사전 협의(권고사직 등)를 검토하세요.']); }
+  else if(S.quitType==='volEx'){ conditional=true; reasons.push(['warn','자발적 사직이지만 정당한 사유(임금체불·통근곤란·질병 등)는 증빙 제출 시 수급이 인정될 수 있습니다. 고용센터의 개별 심사 대상입니다.']); }
+  else reasons.push(['ok','비자발적 퇴직 — 수급 사유 요건 충족']);
+
+  if(S.days180==='no'){ eligible=false; reasons.push(['no','이직 전 18개월 내 피보험단위기간 180일 미충족 — 수급 자격이 성립하지 않습니다.']); }
+  else reasons.push(['ok','피보험단위기간 180일 이상 — 기간 요건 충족']);
+
+  if(S.age65==='yes'){ eligible=false; reasons.push(['no','만 65세 이후 신규 취업자는 실업급여 적용 제외 대상입니다. (65세 이전부터 계속 가입 중이면 수급 가능)']); }
+
+  let bizGuide=false;
+  if(S.biz==='yes'){
+    if(S.bizType==='rent'){
+      if(S.rentEmp==='no' && S.rentOffice==='no'){
+        reasons.push(['ok','부동산임대업 + 무종업원 + 무사무실 — 고용보험법 시행규칙 제92조 제8호의 예외에 해당하여 사업자등록을 유지한 채 수급 가능합니다.']);
+        bizGuide=true;
+      }else{
+        eligible=false;
+        reasons.push(['no','부동산임대업이라도 종업원을 고용하거나 별도 사무실을 운영하면 취업 상태로 판정됩니다. 종업원 해촉·사무실 정리 또는 휴·폐업 후 신청하세요.']);
+      }
+    }else{
+      if(S.etcClose==='yes'){ conditional=true; reasons.push(['warn','기타 업종 사업자는 신청 전 휴업 또는 폐업 신고를 완료하고 휴·폐업사실증명원을 제출하면 수급 가능합니다.']); }
+      else{ eligible=false; reasons.push(['no','부동산임대업 외 업종의 사업자등록을 유지하면 자영업 영위(취업 상태)로 추정되어 수급이 불가합니다.']); }
+    }
+  }else reasons.push(['ok','사업자등록 없음 — 실업 상태 인정에 문제 없음']);
+
+  // ── 피보험기간 합산 ──
+  const curMo=(parseInt(document.getElementById('curY').value)||0)*12+(parseInt(document.getElementById('curM').value)||0);
+  let totalMo=curMo, mergeNote='';
+  if(S.merge==='yes'){
+    const prevMo=(parseInt(document.getElementById('prevY').value)||0)*12+(parseInt(document.getElementById('prevM').value)||0);
+    if(S.gap3y==='yes' && S.prevPaid==='no'){
+      totalMo=curMo+prevMo;
+      reasons.push(['ok',`과거 경력 통산 인정 (공백 3년 이내 + 과거 미수급) — 고용보험법 제50조 제4항. 합산 피보험기간 약 ${Math.floor(totalMo/12)}년 ${totalMo%12}개월`]);
+    }else{
+      if(S.gap3y==='no') reasons.push(['warn','재취업 공백이 3년을 초과하여 과거 경력은 합산되지 않습니다. 현 직장 기간만 인정됩니다.']);
+      if(S.prevPaid==='yes') reasons.push(['warn','과거 실업급여를 수급한 이력이 있어 그 이전 기간은 합산되지 않습니다. 현 직장 기간만 인정됩니다.']);
+    }
+  }
+  if(totalMo<1){alert('⑤ 현 직장 가입기간을 입력하세요.');return;}
+
+  // ── 소정급여일수 ──
+  const bands=[[12,0],[36,1],[60,2],[120,3],[Infinity,4]];
+  let band=4; for(const [lim,b] of bands){ if(totalMo<lim){band=b;break;} }
+  const daysTable=[[120,120],[150,180],[180,210],[210,240],[240,270]];
+  const senior=(age>=50||S.disabled==='yes')?1:0;
+  const days=daysTable[band][senior];
+
+  // ── 1일 지급액 ──
+  const dailyWage=wage*10000*3/91.25; // 월평균×3개월/91.25일
+  let daily=dailyWage*0.6;
+  const CAP=68100;
+  const hours=Math.min(parseInt(S.workHours),8);
+  const FLOOR=Math.round(10320*0.8*hours);
+  let capMsg='';
+  if(daily>CAP){ daily=CAP; capMsg=`평균임금의 60%(${fmt(Math.round(dailyWage*0.6))})가 상한을 초과하여 상한액 ₩68,100이 적용되었습니다.`; }
+  else if(daily<FLOOR){ daily=FLOOR; capMsg=`평균임금의 60%(${fmt(Math.round(dailyWage*0.6))})가 하한 미만이어서 하한액 ${fmt(FLOOR)}(소정근로 ${hours}시간 기준)이 적용되었습니다.`; }
+  else{ daily=Math.round(daily); capMsg='평균임금의 60%가 상·하한 범위 내에 있어 그대로 적용되었습니다.'; }
+  const total=daily*days;
+
+  // ── 렌더 ──
+  const vb=document.getElementById('verdictBox');
+  show('resultArea',true);
+  const showDetail = eligible;
+  show('detailCard', showDetail);
+  if(!eligible){
+    vb.className='verdict no';
+    vb.innerHTML='<div class="v-title">❌ 수급 불가 (현재 조건 기준)</div><div class="v-sub">아래 판정 근거의 결격 사유를 해소하면 수급이 가능할 수 있습니다.</div>';
+  }else if(conditional){
+    vb.className='verdict cond';
+    vb.innerHTML='<div class="v-title">⚠️ 조건부 수급 가능</div><div class="v-sub">아래 조건(증빙·휴폐업 등)을 이행하면 수급이 인정될 수 있습니다. 예상 금액은 조건 충족을 전제로 산출했습니다.</div>';
+  }else{
+    vb.className='verdict ok';
+    vb.innerHTML='<div class="v-title">✅ 수급 가능</div><div class="v-sub">입력하신 조건 기준으로 구직급여 수급 요건을 충족합니다.</div>';
+  }
+
+  if(showDetail){
+    const yy=Math.floor(totalMo/12), mm=totalMo%12;
+    document.getElementById('rPeriod').textContent=`${yy}년 ${mm}개월`;
+    document.getElementById('rDays').textContent=days+'일';
+    document.getElementById('rDaily').textContent=fmt(daily);
+    document.getElementById('rMonthly').textContent=fmt(daily*30);
+    document.getElementById('rTotal').textContent=fmt(total);
+    document.getElementById('capNote').textContent=capMsg;
+    document.querySelectorAll('#dayTable tr[data-band]').forEach(tr=>{
+      tr.classList.toggle('hl', parseInt(tr.dataset.band)===band);
+    });
+  }
+
+  const rl=document.getElementById('reasonList');
+  rl.innerHTML='';
+  const icons={ok:'✅',no:'❌',warn:'⚠️'};
+  reasons.forEach(([t,msg])=>{
+    const li=document.createElement('li');
+    li.className='rl-'+t;
+    li.textContent=icons[t]+' '+msg;
+    rl.appendChild(li);
+  });
+  show('bizGuide',bizGuide);
+  document.getElementById('resultArea').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
